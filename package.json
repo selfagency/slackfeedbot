@@ -39,7 +39,7 @@
     "esbuild": "^0.28.2",
     "fallow": "^3.50.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.2",
+    "lint-staged": "^17.6.3",
     "typescript": "~6.0.3",
     "ultracite": "^8.3.1",
     "vite": "^8.4.0",
