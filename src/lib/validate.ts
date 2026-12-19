@@ -1,4 +1,17 @@
 import * as core from "@actions/core";
+import { compileFilter } from "./filter.ts";
+
+const validateRegex = (name: string, pattern: string): void => {
+  if (pattern.length === 0) {
+    return;
+  }
+
+  try {
+    compileFilter(pattern, "");
+  } catch (error) {
+    throw new Error(`Invalid ${name} regular expression`, { cause: error });
+  }
+};
 
 // Validate inputs
 const validate = (): void => {
@@ -9,6 +22,8 @@ const validate = (): void => {
   const discordWebhook = core.getInput("discord_webhook");
   const interval = core.getInput("interval");
   const cacheDir = core.getInput("cache_dir");
+  const includeRegex = core.getInput("include_regex");
+  const excludeRegex = core.getInput("exclude_regex");
 
   // Webhook values are credentials; log presence, never the value.
   core.debug(
@@ -22,6 +37,8 @@ const validate = (): void => {
       showLink: core.getInput("show_link"),
       showDate: core.getInput("show_date"),
       showImg: core.getInput("show_img"),
+      includeRegex,
+      excludeRegex,
     })}`
   );
 
@@ -61,6 +78,9 @@ const validate = (): void => {
   ) {
     throw new Error("Invalid interval specified");
   }
+
+  validateRegex("include_regex", includeRegex);
+  validateRegex("exclude_regex", excludeRegex);
 
   if (
     core.getInput("unfurl").length > 0 &&

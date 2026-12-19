@@ -1,6 +1,7 @@
 import * as core from "@actions/core";
 import type { DeliverOptions } from "./lib/deliver.ts";
 import type { DiscordRenderOptions } from "./lib/discord.ts";
+import { compileFilter, filterItems } from "./lib/filter.ts";
 import type {
   DeliverResult,
   DiscordPayload,
@@ -116,6 +117,10 @@ const run = async (deps: RunDeps): Promise<void> => {
       getInput("show_date").length > 0 ? getBooleanInput("show_date") : true;
     const showImg =
       getInput("show_img").length > 0 ? getBooleanInput("show_img") : true;
+    const filter = compileFilter(
+      getInput("include_regex"),
+      getInput("exclude_regex")
+    );
 
     core.debug(
       `Processed inputs: ${JSON.stringify({
@@ -128,14 +133,17 @@ const run = async (deps: RunDeps): Promise<void> => {
         showDesc,
         showLink,
         showDate,
+        includeRegex: getInput("include_regex"),
+        excludeRegex: getInput("exclude_regex"),
       })}`
     );
 
-    const { filtered, unfiltered, cached } = await read(
-      rssFeed,
-      cacheDir,
-      interval
-    );
+    const {
+      filtered: candidates,
+      unfiltered,
+      cached,
+    } = await read(rssFeed, cacheDir, interval);
+    const filtered = filterItems(candidates, filter);
 
     if (filtered.length === 0) {
       core.info("No new items found");

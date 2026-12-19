@@ -41,6 +41,12 @@ inputs:
   unfurl:
     description: "Unfurl links"
     required: false
+  include_regex:
+    description: "Case-insensitive regex: post only items whose title matches"
+    required: false
+  exclude_regex:
+    description: "Case-insensitive regex: skip items whose title matches"
+    required: false
 runs:
   using: "node24"
   main: "dist/index.cjs"

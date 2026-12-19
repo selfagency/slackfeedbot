@@ -27,6 +27,7 @@ jobs:
           rss: "https://www.githubstatus.com/history.atom"
           discord_webhook: ${{ secrets.DISCORD_WEBHOOK }}
           cache_dir: "./slackfeedbot-cache"
+          exclude_regex: "Copilot|MAI Code|Code Completions|Next Edit|GPT-|Codespace"
         continue-on-error: true
       - name: Tailscale
         uses: "selfagency/slackfeedbot@dev"
@@ -41,6 +42,7 @@ jobs:
           rss: "https://status.bunny.net/history.atom"
           discord_webhook: ${{ secrets.DISCORD_WEBHOOK }}
           cache_dir: "./slackfeedbot-cache"
+          exclude_regex: "Magic Containers|Database|Fonts|Stream|Crypto Payment|Shield Zone"
         continue-on-error: true
       - name: Wasabi
         uses: "selfagency/slackfeedbot@dev"
@@ -48,6 +50,8 @@ jobs:
           rss: "https://status.wasabi.com/history.atom"
           discord_webhook: ${{ secrets.DISCORD_WEBHOOK }}
           cache_dir: "./slackfeedbot-cache"
+          include_regex: "US-EAST-1|US-EAST-2"
+          exclude_regex: "Direct Connect|Acronis"
         continue-on-error: true
       - name: netcup
         uses: "selfagency/slackfeedbot@dev"
@@ -55,6 +59,7 @@ jobs:
           rss: "https://www.netcup-status.de/feed/"
           discord_webhook: ${{ secrets.DISCORD_WEBHOOK }}
           cache_dir: "./slackfeedbot-cache"
+          include_regex: "Nürnberg|Nuremberg|Server Control Panel|SCP|Failover-IP"
         continue-on-error: true
       - name: RackNerd
         uses: "selfagency/slackfeedbot@dev"
@@ -62,6 +67,7 @@ jobs:
           rss: "https://status.racknerd.com/rss"
           discord_webhook: ${{ secrets.DISCORD_WEBHOOK }}
           cache_dir: "./slackfeedbot-cache"
+          include_regex: 'Toronto|\bTOR\d{3}KVM\b|Los Angeles|DC03LA|LAXSSD'
         continue-on-error: true
       - name: Cloudflare
         uses: "selfagency/slackfeedbot@dev"
@@ -69,6 +75,8 @@ jobs:
           rss: "https://www.cloudflarestatus.com/history.atom"
           discord_webhook: ${{ secrets.DISCORD_WEBHOOK }}
           cache_dir: "./slackfeedbot-cache"
+          include_regex: '\b(EWR|IAD|BOS|ORD|ATL|DFW|LAX|SJC|FRA|MUC|NUE)\b|Newark|Ashburn|New York|Boston|Chicago|Atlanta|Dallas|Los Angeles|San Jose|Frankfurt|Munich|Nuremberg|Toronto|HTTP Response|HTTP request|Workers|Pages|CDN|DNS|TLS|SSL'
+          exclude_regex: 'AI Gateway|Magic Transit|Magic WAN|Magic Firewall|\bR2\b|\bWARP\b|PagerDuty|\bImages\b|\bStream\b|Vectorize|\bD1\b|Queues|Browser Rendering|Smart Shield|Bot Management|API Shield'
         continue-on-error: true
       - name: Fivenines
         uses: "selfagency/slackfeedbot@dev"

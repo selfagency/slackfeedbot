@@ -63,6 +63,7 @@ const startWebhook = async (code: number, body: string): Promise<string> => {
 };
 
 const RSS_SINGLE = `<rss version="2.0"><channel><title>Test Feed</title><link>https://example.com</link><description>d</description><item><title>Post 1</title><link>https://example.com/1</link><pubDate>${new Date().toUTCString()}</pubDate><description><![CDATA[<p>Hello there</p>]]></description></item></channel></rss>`;
+const RSS_TWO = `<rss version="2.0"><channel><title>Test Feed</title><link>https://example.com</link><description>d</description><item><title>EWR (Newark) on 2026-12-18</title><link>https://example.com/1</link><pubDate>${new Date().toUTCString()}</pubDate><description><![CDATA[<p>Keep me</p>]]></description></item><item><title>Incident with Copilot</title><link>https://example.com/2</link><pubDate>${new Date().toUTCString()}</pubDate><description><![CDATA[<p>Drop me</p>]]></description></item></channel></rss>`;
 const RSS_EMPTY = `<rss version="2.0"><channel><title>Test Feed</title><link>https://example.com</link><description>d</description></channel></rss>`;
 
 const depsFor = (inputs: Record<string, string>) => ({
@@ -181,6 +182,34 @@ describe("run (end to end)", () => {
     await expect(
       readFile(join(cacheDir, "127_0_0_1.json"), "utf8")
     ).rejects.toThrowError();
+
+    await rm(cacheDir, { recursive: true, force: true });
+  });
+
+  it("posts only items matching include/exclude regexes", async () => {
+    const cacheDir = await mkdtemp(join(tmpdir(), "slackfeedbot-run-"));
+    const feed = await startFeed(RSS_TWO);
+    const webhookBase = await startWebhook(slackStatus, slackBody);
+
+    await run(
+      depsFor({
+        rss: feed,
+        discord_webhook: `${webhookBase}/discord/123/token`,
+        cache_dir: cacheDir,
+        include_regex: "EWR|Copilot|HTTP",
+        exclude_regex: "Copilot",
+      })
+    );
+
+    expect(discordCalls).toHaveLength(1);
+    const discord = JSON.parse(discordCalls[0]);
+    expect(discord.embeds).toHaveLength(1);
+    expect(discord.embeds[0].title).toBe("EWR (Newark) on 2026-12-18");
+
+    const cached = JSON.parse(
+      await readFile(join(cacheDir, "127_0_0_1.json"), "utf8")
+    ) as unknown[];
+    expect(cached).toHaveLength(1);
 
     await rm(cacheDir, { recursive: true, force: true });
   });
