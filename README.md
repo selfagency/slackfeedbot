@@ -117,9 +117,25 @@ Required fields denoted with `*`. Specify `cache_dir` (with [actions/cache](http
 - `show_img`: Show an image from the item (iTunes art or an image enclosure). Defaults to `true`.
 - `show_date`: Show the post date. Defaults to `true` (rendered in UTC).
 - `show_link`: Show a Read more link back to the post. Defaults to `true`.
+- `include_regex`: Case-insensitive JavaScript regex. Only items whose title matches are posted. Empty means no include filter.
+- `exclude_regex`: Case-insensitive JavaScript regex. Items whose title matches are never posted; takes precedence over `include_regex`.
+
+Filter example (status feeds: keep only selected regions/products):
+
+```yaml
+- name: Cloudflare (selected regions/products)
+  uses: "selfagency/slackfeedbot@v2.0.1"
+  with:
+    rss: "https://www.cloudflarestatus.com/history.atom"
+    discord_webhook: ${{ secrets.DISCORD_WEBHOOK }}
+    cache_dir: "./slackfeedbot-cache"
+    include_regex: "EWR|IAD|FRA|Workers|Pages|HTTP Response"
+    exclude_regex: "AI Gateway|Magic Transit|R2|WARP|PagerDuty"
+```
 
 Notes:
 
+- `include_regex` and `exclude_regex` match item titles only, case-insensitively; invalid patterns fail validation before the feed is fetched.
 - In cache mode, only items published within the last hour are considered, even on older caches.
 - Node 24 is incompatible with macOS ≤13.4 self-hosted runners and ARM32 hosted support ended in 2026 — the action targets GitHub-hosted Linux runners.
 

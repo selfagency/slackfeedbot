@@ -55,7 +55,7 @@ Support: `src/lib/feedimg.ts` (favicon via favicongrabber.com, base-URL injectab
 
 ## Inputs: keep four surfaces in sync
 
-`action.yml`, `src/action.ts` (parsing), `src/lib/validate.ts` (validation), `README.md` (options + examples). Adding an input means touching all four (+ tests). Current inputs: rss, feed_name, feed_image, slack_webhook, discord_webhook, cache_dir, interval, unfurl, show_desc, show_img, show_date, show_link.
+`action.yml`, `src/action.ts` (parsing), `src/lib/validate.ts` (validation), `README.md` (options + examples). Adding an input means touching all four (+ tests). Current inputs: rss, feed_name, feed_image, slack_webhook, discord_webhook, cache_dir, interval, unfurl, show_desc, show_img, show_date, show_link, include_regex, exclude_regex.
 
 ## Git Workflow
 

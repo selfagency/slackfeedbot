@@ -14,6 +14,8 @@ const ENV_KEYS = [
   "INPUT_SHOW_IMG",
   "INPUT_FEED_NAME",
   "INPUT_FEED_IMAGE",
+  "INPUT_INCLUDE_REGEX",
+  "INPUT_EXCLUDE_REGEX",
 ] as const;
 
 const setInput = (key: string, value: string | undefined): void => {
@@ -187,5 +189,40 @@ describe("validate", () => {
     expect(() => {
       validate();
     }).toThrowError();
+  });
+
+  it("accepts valid include/exclude regex filters", () => {
+    setInputs({
+      rss: "https://example.com/feed.xml",
+      slack_webhook: "https://hooks.slack.com/services/T/B/X",
+      interval: "15",
+      include_regex: "EWR|HTTP",
+      exclude_regex: "Copilot",
+    });
+    expect(() => {
+      validate();
+    }).not.toThrow();
+  });
+
+  it("rejects invalid include or exclude regex filters", () => {
+    setInputs({
+      rss: "https://example.com/feed.xml",
+      slack_webhook: "https://hooks.slack.com/services/T/B/X",
+      interval: "15",
+      include_regex: "(",
+    });
+    expect(() => {
+      validate();
+    }).toThrowError("Invalid include_regex regular expression");
+
+    setInputs({
+      rss: "https://example.com/feed.xml",
+      slack_webhook: "https://hooks.slack.com/services/T/B/X",
+      interval: "15",
+      exclude_regex: "[",
+    });
+    expect(() => {
+      validate();
+    }).toThrowError("Invalid exclude_regex regular expression");
   });
 });
