@@ -26814,6 +26814,28 @@ function info(message) {
   process.stdout.write(message + os3.EOL);
 }
 
+// src/lib/filter.ts
+var compileFilter = (includePattern, excludePattern) => {
+  const include = includePattern.length > 0 ? new RegExp(includePattern, "iu") : void 0;
+  const exclude = excludePattern.length > 0 ? new RegExp(excludePattern, "iu") : void 0;
+  if (!(include || exclude)) {
+    return void 0;
+  }
+  return { exclude, include };
+};
+var filterItems = (items, filter4) => {
+  if (!filter4) {
+    return items;
+  }
+  return items.filter((item) => {
+    const title = item.title ?? "";
+    if (filter4.include && !filter4.include.test(title)) {
+      return false;
+    }
+    return !filter4.exclude?.test(title);
+  });
+};
+
 // src/action.ts
 var deliverAll = async (messages, deliver2, discordWebhook, deliveries) => {
   const [next, ...rest] = messages;
@@ -26854,6 +26876,10 @@ var run = async (deps) => {
     const showLink = getInput2("show_link").length > 0 ? getBooleanInput2("show_link") : true;
     const showDate = getInput2("show_date").length > 0 ? getBooleanInput2("show_date") : true;
     const showImg = getInput2("show_img").length > 0 ? getBooleanInput2("show_img") : true;
+    const filter4 = compileFilter(
+      getInput2("include_regex"),
+      getInput2("exclude_regex")
+    );
     debug(
       `Processed inputs: ${JSON.stringify({
         rssFeed,
@@ -26864,14 +26890,17 @@ var run = async (deps) => {
         unfurl,
         showDesc,
         showLink,
-        showDate
+        showDate,
+        includeRegex: getInput2("include_regex"),
+        excludeRegex: getInput2("exclude_regex")
       })}`
     );
-    const { filtered, unfiltered, cached } = await read2(
-      rssFeed,
-      cacheDir,
-      interval
-    );
+    const {
+      filtered: candidates,
+      unfiltered,
+      cached
+    } = await read2(rssFeed, cacheDir, interval);
+    const filtered = filterItems(candidates, filter4);
     if (filtered.length === 0) {
       info("No new items found");
       return;
@@ -50289,6 +50318,16 @@ var genPayload = async (filtered, unfiltered, rssFeed, feedName, feedImg, unfurl
 };
 
 // src/lib/validate.ts
+var validateRegex = (name2, pattern) => {
+  if (pattern.length === 0) {
+    return;
+  }
+  try {
+    compileFilter(pattern, "");
+  } catch (error3) {
+    throw new Error(`Invalid ${name2} regular expression`, { cause: error3 });
+  }
+};
 var validate = () => {
   debug("Validating inputs\u2026");
   const rss = getInput("rss");
@@ -50296,6 +50335,8 @@ var validate = () => {
   const discordWebhook = getInput("discord_webhook");
   const interval = getInput("interval");
   const cacheDir = getInput("cache_dir");
+  const includeRegex = getInput("include_regex");
+  const excludeRegex = getInput("exclude_regex");
   debug(
     `Inputs: ${JSON.stringify({
       rssFeed: rss,
@@ -50306,7 +50347,9 @@ var validate = () => {
       showDesc: getInput("show_desc"),
       showLink: getInput("show_link"),
       showDate: getInput("show_date"),
-      showImg: getInput("show_img")
+      showImg: getInput("show_img"),
+      includeRegex,
+      excludeRegex
     })}`
   );
   if (rss.length === 0 || !rss.startsWith("http")) {
@@ -50331,6 +50374,8 @@ var validate = () => {
   if (interval.length > 0 && Number.parseInt(interval, 10).toString() === "NaN") {
     throw new Error("Invalid interval specified");
   }
+  validateRegex("include_regex", includeRegex);
+  validateRegex("exclude_regex", excludeRegex);
   if (getInput("unfurl").length > 0 && getBooleanInput("unfurl") && (getInput("show_desc").length > 0 || getInput("show_link").length > 0 || getInput("show_date").length > 0 || getInput("show_img").length > 0)) {
     throw new Error("Unfurled links cannot be styled with `show` options");
   }
